@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HumanLink | Premium Mutual Aid & Karma Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#0F2C59',
+                            dark: '#0A1D3A',
+                            gold: '#DAC0A3',
+                            lightGold: '#EADBC8',
+                            premium: '#8B5CF6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet.js for Map Rendering -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 transition-colors duration-200 antialiased custom-scrollbar">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('landing')">
+            <div class="w-9 h-9 bg-brand-blue rounded-xl flex items-center justify-center border border-brand-gold/30">
+                <i class="fa-solid fa-hands-holding-child text-brand-gold"></i>
+            </div>
+            <span class="text-xl font-black tracking-tight text-white">Human<span class="text-brand-gold">Link</span></span>
+            <span class="bg-brand-premium/20 text-brand-premium text-[10px] font-extrabold uppercase px-2 py-0.5 rounded border border-brand-premium/30 tracking-wider">Enterprise v1.2</span>
+        </div>
+
+        <nav class="hidden lg:flex items-center space-x-6 text-sm font-medium text-slate-400">
+            <button onclick="switchTab('landing')" class="hover:text-white transition">Home</button>
+            <button onclick="switchTab('dashboard')" class="hover:text-white transition">Seeker Hub</button>
+            <button onclick="switchTab('helper')" class="hover:text-white transition">Helper Board</button>
+            <button onclick="switchTab('premium')" class="text-brand-premium font-bold flex items-center gap-1"><i class="fa-solid fa-crown text-xs"></i> Go Premium</button>
+        </nav>
+
+        <div class="flex items-center space-x-4">
+            <button onclick="toggleDarkMode()" class="text-slate-400 hover:text-white transition p-2 text-lg">
+                <i id="theme-icon" class="fa-solid fa-sun text-brand-gold"></i>
+            </button>
+            <div id="auth-zone" class="flex items-center space-x-3">
+                <button onclick="switchTab('auth')" class="text-sm font-semibold text-slate-300 hover:text-white transition">Login</button>
+                <button onclick="switchTab('dashboard')" class="bg-brand-gold text-brand-dark font-bold text-xs px-4 py-2 rounded-lg shadow-md hover:bg-white transition">Enter App</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE HUB CONTENT -->
+    <main id="main-frame">
+
+        <!-- SECTION 1: PUBLIC LANDING PAGE -->
+        <section id="tab-landing" class="block animate-fade-in">
+            <!-- Hero -->
+            <div class="relative py-24 px-4 text-center overflow-hidden border-b border-slate-900 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
+                <div class="max-w-4xl mx-auto relative z-10">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-gold/10 text-brand-gold border border-brand-gold/20 mb-6">
+                        <i class="fa-solid fa-circle-nodes"></i> Decentralized Real-Time Mutual Aid Framework
+                    </span>
+                    <h1 class="text-4xl sm:text-6xl font-black text-white tracking-tight leading-none mb-6">
+                        The Infrastructure for <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-gold via-brand-lightGold to-purple-400">Real-World Kindness</span>
+                    </h1>
+                    <p class="text-slate-400 max-w-2xl mx-auto text-base sm:text-lg mb-10 leading-relaxed">
+                        An AI-optimized, verified coordinate network matching blood requests, technical referrals, emergency logistics, and medical validation loops seamlessly. Guided by verified absolute reputation tracking.
+                    </p>
+                    <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                        <button onclick="switchTab('dashboard')" class="w-full sm:w-auto bg-brand-gold text-brand-dark font-black px-8 py-4 rounded-xl shadow-lg hover:bg-white transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bullhorn text-sm"></i> Request Help Now
+                        </button>
+                        <button onclick="switchTab('helper')" class="w-full sm:w-auto bg-slate-900 border border-slate-800 text-white font-bold px-8 py-4 rounded-xl hover:bg-slate-800 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-handshake-angle text-sm"></i> Become a Helper
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="max-w-7xl mx-auto px-4 py-20">
+                <h2 class="text-2xl sm:text-3xl font-black text-center mb-12">Engineered with Intent</h2>
+                <div class="grid gap-8 md:grid-cols-3">
+                    <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800 hover:border-slate-700 transition">
+                        <div class="w-12 h-12 bg-amber-500/10 text-brand-gold rounded-xl flex items-center justify-center text-xl mb-6"><i class="fa-solid fa-brain"></i></div>
+                        <h3 class="text-lg font-bold mb-2 text-white">AI-Driven Categorization</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">System instantly extracts semantic contexts from raw texts to verify urgency vectors and flag malicious entries automatically.</p>
+                    </div>
+                    <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800 hover:border-slate-700 transition">
+                        <div class="w-12 h-12 bg-blue-500/10 text-blue-400 rounded-xl flex items-center justify-center text-xl mb-6"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <h3 class="text-lg font-bold mb-2 text-white">Coordinate Proximity Routing</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">Calculates local distance rings to alert nearest verified volunteers instantly within localized target bounds.</p>
+                    </div>
+                    <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800 hover:border-slate-700 transition">
+                        <div class="w-12 h-12 bg-purple-500/10 text-brand-premium rounded-xl flex items-center justify-center text-xl mb-6"><i class="fa-solid fa-crown"></i></div>
+                        <h3 class="text-lg font-bold mb-2 text-white">Premium Acceleration</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">Unlocks priority algorithmic processing tiers, persistent tracking bumps, and granular utility analytics tracking grids.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: AUTHENTICATION WINDOW -->
+        <section id="tab-auth" class="hidden py-20 px-4 animate-fade-in">
+            <div class="max-w-md mx-auto bg-slate-900 border border-slate-800 p-8 rounded-2xl shadow-xl">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-black text-white">Welcome to the Network</h2>
+                    <p class="text-xs text-slate-400 mt-1">Select authentication path to synchronize node metrics</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Node Identifier (Email)</label>
+                        <input type="email" placeholder="name@domain.com" class="w-full bg-slate-950 text-sm border border-slate-800 p-3 rounded-xl focus:outline-none focus:border-brand-gold text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Access Signature (Password)</label>
+                        <input type="password" placeholder="••••••••" class="w-full bg-slate-950 text-sm border border-slate-800 p-3 rounded-xl focus:outline-none focus:border-brand-gold text-white" />
+                    </div>
+                    <button onclick="simulateLogin()" class="w-full bg-brand-gold text-brand-dark font-black py-3 rounded-xl text-sm shadow-md hover:bg-white transition mt-2">
+                        Verify and Synchronize
+                    </button>
+                    <div class="relative flex py-2 items-center">
+                        <div class="flex-grow border-t border-slate-800"></div>
+                        <span class="flex-shrink mx-4 text-xs font-bold text-slate-500 uppercase">Third-Party Gateway</span>
+                        <div class="flex-grow border-t border-slate-800"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="simulateLogin()" class="bg-slate-950 border border-slate-800 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 transition flex items-center justify-center gap-2"><i class="fa-brands fa-google text-red-400"></i> Google</button>
+                        <button onclick="simulateLogin()" class="bg-slate-950 border border-slate-800 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 transition flex items-center justify-center gap-2"><i class="fa-brands fa-github"></i> GitHub</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: REQUESTOR / RECIPIENT DASHBOARD -->
+        <section id="tab-dashboard" class="hidden max-w-7xl mx-auto px-4 lg:px-8 py-10 animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Creation Pane -->
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl h-fit space-y-6">
+                    <div>
+                        <h2 class="text-xl font-black text-white flex items-center gap-2"><i class="fa-solid fa-circle-plus text-brand-gold"></i> Broadcast Help Call</h2>
+                        <p class="text-xs text-slate-400 mt-1">Deploy verification trackers across local clusters</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Target Sector Category</label>
+                            <select id="req-category" class="w-full bg-slate-950 text-sm border border-slate-800 p-3 rounded-xl focus:outline-none focus:border-brand-gold text-white">
+                                <option value="Medical">Medical Assitance / Blood</option>
+                                <option value="Education">Education & Tech Mentorship</option>
+                                <option value="Emergency">Emergency Transport / Logistics</option>
+                                <option value="Disaster">Disaster Relief Logistics</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs font-bold text-slate-400 uppercase">Raw Requirements Input</label>
+                                <button onclick="triggerAICopy()" class="text-[11px] font-bold text-brand-gold flex items-center gap-1 bg-amber-500/10 px-2 py-0.5 rounded border border-brand-gold/20"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Optimize</button>
+                            </div>
+                            <textarea id="req-desc" rows="4" placeholder="Describe the problem space comprehensively..." class="w-full bg-slate-950 text-sm border border-slate-800 p-3 rounded-xl focus:outline-none focus:border-brand-gold text-white custom-scrollbar"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Urgency Matrix Weight</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setUrgency('Routine')" class="bg-slate-950 border border-slate-800 text-xs py-2 rounded-xl text-slate-400 font-bold hover:border-slate-600 transition" id="urg-low">Routine</button>
+                                <button onclick="setUrgency('Elevated')" class="bg-slate-950 border border-slate-800 text-xs py-2 rounded-xl text-slate-400 font-bold hover:border-slate-600 transition" id="urg-med">Elevated</button>
+                                <button onclick="setUrgency('Critical')" class="bg-red-950/40 border border-red-800 text-xs py-2 rounded-xl text-red-400 font-bold" id="urg-high">Critical</button>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <button onclick="deployRequestNode()" class="w-full bg-brand-blue text-white border border-brand-gold/30 font-bold py-3 rounded-xl text-sm hover:bg-brand-gold hover:text-brand-dark transition shadow-lg">
+                                Deploy Request to Mesh Network
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Coordinate Feed Engine -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Metrics Status -->
+                    <div class="grid grid-cols-3 gap-4 bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center">
+                        <div>
+                            <p class="text-2xl font-black text-brand-gold">1,420</p>
+                            <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Your Karma Balance</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-black text-purple-400">Level 4</p>
+                            <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Reputation Rank Tier</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-black text-emerald-400">98.2%</p>
+                            <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Resolution Integrity</p>
+                        </div>
+                    </div>
+
+                    <!-- Map Sandbox Mock -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wide"><i class="fa-solid fa-map-location-dot text-brand-gold mr-1"></i> Live Geo-Proximity Map (Hyderabad Mesh)</h3>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Network Active</span>
+                        </div>
+                        <div id="leaflet-map" class="w-full h-64 bg-slate-950 rounded-xl border border-slate-800"></div>
+                    </div>
+
+                    <!-- Feed Output -->
+                    <div class="space-y-4">
+                        <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider">Your Deployed Nodes Activity Log</h3>
+                        <div id="dynamic-feed-container" class="space-y-3">
+                            <!-- Injected default blocks -->
+                            <div class="bg-slate-900 border-l-4 border-red-500 p-5 rounded-r-xl border-y border-r border-slate-800 flex justify-between items-center">
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase bg-red-950 text-red-400 px-2 py-0.5 rounded border border-red-800">Critical Medical</span>
+                                    <h4 class="text-base font-bold text-white mt-2">O+ Blood Donor Urgently Required</h4>
+                                    <p class="text-xs text-slate-400 mt-1">Apollo Hospital, Jubilee Hills Cluster. 2 units required for scheduled trauma surgery verification loop.</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block text-[10px] font-bold text-slate-500"><i class="fa-regular fa-clock"></i> 2 mins ago</span>
+                                    <span class="inline-block mt-2 text-xs bg-slate-950 border border-slate-800 text-amber-400 px-3 py-1 rounded-lg font-bold">1 Helper Matching</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: HELPER MONITOR BOARD -->
+        <section id="tab-helper" class="hidden max-w-7xl mx-auto px-4 lg:px-8 py-10 animate-fade-in">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl font-black text-white">Mesh Network Dispatch Panel</h2>
+                <p class="text-sm text-slate-400 mt-1">Accept active target parameters to earn Karma points, increment score milestones, and unlock global status badges.</p>
+            </div>
+            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" id="helper-grid-mesh">
+                <!-- Static Card Entry 1 -->
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-amber-500/10 text-brand-gold text-[10px] font-bold uppercase px-2 py-0.5 rounded border border-brand-gold/20">Education</span>
+                            <span class="text-[10px] text-slate-500 font-medium"><i class="fa-regular fa-clock"></i> 1 hr ago</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2">Resume Review & Java Interview Prep</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">B.Sc. Computer Science graduate looking for an industry mentor to execute mock engineering testing reviews.</p>
+                    </div>
+                    <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between">
+                        <span class="text-xs font-bold text-brand-gold">+40 Karma Points</span>
+                        <button onclick="simulateAcceptHelp(this)" class="bg-brand-gold text-brand-dark px-4 py-2 rounded-lg text-xs font-black hover:bg-white transition">Accept Call</button>
+                    </div>
+                </div>
+                <!-- Static Card Entry 2 -->
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-blue-500/10 text-blue-400 text-[10px] font-bold uppercase px-2 py-0.5 rounded border border-blue-500/20">Emergency</span>
+                            <span class="text-[10px] text-slate-500 font-medium"><i class="fa-regular fa-clock"></i> 3 hrs ago</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2">Roadside Breakdown Assistance</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">Bike ignition failing near Gachibowli DLF core infrastructure segment. Toolset verification required.</p>
+                    </div>
+                    <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between">
+                        <span class="text-xs font-bold text-brand-gold">+60 Karma Points</span>
+                        <button onclick="simulateAcceptHelp(this)" class="bg-brand-gold text-brand-dark px-4 py-2 rounded-lg text-xs font-black hover:bg-white transition">Accept Call</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: PREMIUM UPGRADE CONSOLE -->
+        <section id="tab-premium" class="hidden py-16 px-4 max-w-4xl mx-auto text-center animate-fade-in">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-500/10 text-brand-premium border border-brand-premium/20 mb-6">
+                <i class="fa-solid fa-crown"></i> High-Priority Acceleration Protocols Available
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Unlock HumanLink Premium</h2>
+            <p class="text-slate-400 max-w-lg mx-auto text-sm mt-2 mb-12 leading-relaxed">Scale your community verification capacity, boost emergency notification loops instantly, and gain complete visual analytical tracking arrays.</p>
+
+            <div class="grid md:grid-cols-2 gap-8 text-left max-w-2xl mx-auto">
+                <!-- Tier Standard -->
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl relative">
+                    <h3 class="text-lg font-bold text-white">Public Node</h3>
+                    <p class="text-xs text-slate-400 mt-1">Standard baseline capabilities</p>
+                    <p class="text-2xl font-black text-white mt-4">₹0 <span class="text-xs font-medium text-slate-500">/ forever</span></p>
+                    <ul class="mt-6 space-y-3 text-xs text-slate-400">
+                        <li><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Deploy Standard Help Requests</li>
+                        <li><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Standard Geo-Proximity Feeds</li>
+                        <li><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Base Level Badges System</li>
+                    </ul>
+                </div>
+                <!-- Tier Premium -->
+                <div class="bg-slate-900 border-2 border-brand-premium p-6 rounded-2xl relative shadow-xl shadow-purple-950/20">
+                    <span class="absolute -top-3 right-4 bg-brand-premium text-white text-[9px] font-black uppercase px-2.5 py-1 rounded-full">Accelerated Node</span>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">Premium Member <i class="fa-solid fa-crown text-brand-gold text-xs"></i></h3>
+                    <p class="text-xs text-purple-400 mt-1">Algorithmic priority routing optimization</p>
+                    <p class="text-2xl font-black text-white mt-4">₹499 <span class="text-xs font-medium text-slate-500">/ month</span></p>
+                    <ul class="mt-6 space-y-3 text-xs text-slate-300">
+                        <li><i class="fa-solid fa-check text-brand-premium mr-2"></i> **AI Priority Matching Mechanics**</li>
+                        <li><i class="fa-solid fa-check text-brand-premium mr-2"></i> **Verified Identity Gold Badge Token**</li>
+                        <li><i class="fa-solid fa-check text-brand-premium mr-2"></i> Persistent Infinite Request Boosting</li>
+                        <li><i class="fa-solid fa-check text-brand-premium mr-2"></i> Comprehensive Performance Metrics Analytics</li>
+                    </ul>
+                    <button class="w-full bg-brand-premium hover:bg-purple-700 text-white font-black py-3 rounded-xl text-xs mt-6 transition shadow-lg shadow-purple-950/50">
+                        Activate Core Optimization
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER MESH BAR -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 text-center text-xs text-slate-500">
+        <p>&copy; 2026 HumanLink Platform. All logical components simulated locally under full architectural rules.</p>
+    </footer>
+
+    <!-- RUNTIME LOGIC / APP ENGINE CONTROLLER -->
+    <script>
+        // Tab State Controller Routing Logic
+        function switchTab(targetTab) {
+            const tabs = ['landing', 'auth', 'dashboard', 'helper', 'premium'];
+            tabs.forEach(tab => {
+                const el = document.getElementById(`tab-${tab}`);
+                if (el) {
+                    if (tab === targetTab) {
+                        el.classList.remove('hidden');
+                        el.classList.add('block');
+                    } else {
+                        el.classList.remove('block');
+                        el.classList.add('hidden');
+                    }
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Lazy load the spatial Leaflet Map framework block instantly upon reaching Seeker Dashboard view
+            if (targetTab === 'dashboard') {
+                setTimeout(initializeSpatialMap, 200);
+            }
+        }
+
+        // Active State Tracking Variable Configurations
+        let activeUrgency = 'Routine';
+        let spatialMapInstance = null;
+
+        function setUrgency(val) {
+            activeUrgency = val;
+            const buttons = {
+                'Routine': document.getElementById('urg-low'),
+                'Elevated': document.getElementById('urg-med'),
+                'Critical': document.getElementById('urg-high')
+            };
+            Object.keys(buttons).forEach(key => {
+                if(buttons[key]) {
+                    if(key === val) {
+                        buttons[key].className = val === 'Critical' ? "bg-red-950/40 border-2 border-red-500 text-red-400 text-xs py-2 rounded-xl font-bold" : "bg-brand-blue/40 border-2 border-brand-gold text-brand-gold text-xs py-2 rounded-xl font-bold";
+                    } else {
+                        buttons[key].className = "bg-slate-950 border border-slate-800 text-xs py-2 rounded-xl text-slate-400 font-bold hover:border-slate-600 transition";
+                    }
+                }
+            });
+        }
+
+        // AI Copy Generation Simulation Mechanics
+        function triggerAICopy() {
+            const descArea = document.getElementById('req-desc');
+            const categorySelect = document.getElementById('req-category');
+            
+            if(categorySelect.value === 'Medical') {
+                descArea.value = "[AI Generated Optimization Vector]: Requesting priority community validation tracking metrics for O+ Blood units cluster location at central grid coordinates. Urgency parameter verification active.";
+                setUrgency('Critical');
+            } else if(categorySelect.value === 'Education') {
+                descArea.value = "[AI Generated Optimization Vector]: Looking for structural engineering mock portfolio evaluations. Primary code bases focus on scalable testing frameworks and enterprise architectures.";
+                setUrgency('Elevated');
+            } else {
+                descArea.value = "[AI Generated Optimization Vector]: System telemetry identifies structural assistance prerequisites matching the localized infrastructure matrix block.";
+                setUrgency('Routine');
+            }
+        }
+
+        // Deploy Request Array Elements Node Injection Logic
+        function deployRequestNode() {
+            const desc = document.getElementById('req-desc').value;
+            const category = document.getElementById('req-category').value;
+            
+            if(!desc.trim()) {
+                alert("Please inject valid description parameter metrics before deploying node.");
+                return;
+            }
+
+            const container = document.getElementById('dynamic-feed-container');
+            const newBlock = document.createElement('div');
+            
+            let colorBorder = "border-amber-500";
+            let bgBadge = "bg-amber-950 text-amber-400 border-amber-800";
+            if(activeUrgency === 'Critical') { colorBorder = "border-red-500"; bgBadge = "bg-red-950 text-red-400 border-red-800"; }
+            if(activeUrgency === 'Routine') { colorBorder = "border-blue-500"; bgBadge = "bg-blue-950 text-blue-400 border-blue-800"; }
+
+            newBlock.className = `bg-slate-900 border-l-4 ${colorBorder} p-5 rounded-r-xl border-y border-r border-slate-800 flex justify-between items-center transition animate-fade-in`;
+            newBlock.innerHTML = `
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase ${bgBadge} px-2 py-0.5 rounded border">${activeUrgency} ${category}</span>
+                    <h4 class="text-base font-bold text-white mt-2">${desc.substring(0, 45)}...</h4>
+                    <p class="text-xs text-slate-400 mt-1">${desc}</p>
+                </div>
+                <div class="text-right">
+                    <span class="block text-[10px] font-bold text-slate-500"><i class="fa-regular fa-clock"></i> Just now</span>
+                    <span class="inline-block mt-2 text-xs bg-slate-950 border border-slate-800 text-brand-gold px-3 py-1 rounded-lg font-bold">Awaiting Match</span>
+                </div>
+            `;
+            
+            container.insertBefore(newBlock, container.firstChild);
+            
+            // Clear inputs metrics dynamically upon node pipeline commit
+            document.getElementById('req-desc').value = "";
+            
+            // Automatically push a replica target block straight down into the Helper board array simultaneously 
+            injectCardToHelperMesh(category, desc, activeUrgency);
+            alert("Success: Help Request Node broadcasted out to live matching channels successfully!");
+        }
+
+        function injectCardToHelperMesh(cat, text, urg) {
+            const grid = document.getElementById('helper-grid-mesh');
+            const card = document.createElement('div');
+            card.className = "bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between animate-fade-in";
+            card.innerHTML = `
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="bg-purple-500/10 text-brand-premium text-[10px] font-bold uppercase px-2 py-0.5 rounded border border-purple-500/20">${urg} ${cat}</span>
+                        <span class="text-[10px] text-slate-500 font-medium"><i class="fa-regular fa-clock"></i> Just now</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white mb-2">${text.substring(0, 40)}...</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">${text}</p>
+                </div>
+                <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between">
+                    <span class="text-xs font-bold text-brand-gold">+100 Karma Points</span>
+                    <button onclick="simulateAcceptHelp(this)" class="bg-brand-gold text-brand-dark px-4 py-2 rounded-lg text-xs font-black hover:bg-white transition">Accept Call</button>
+                </div>
+            `;
+            grid.insertBefore(card, grid.firstChild);
+        }
+
+        // Helper Panel Dispatch Simulators
+        function simulateAcceptHelp(btn) {
+            btn.disabled = true;
+            btn.className = "bg-slate-800 text-slate-500 px-4 py-2 rounded-lg text-xs font-bold cursor-not-allowed";
+            btn.innerText = "Dispatched ✓";
+            alert("Deployment Sequence Locked: High-priority coordinate routing vector delivered to your profile registry. Proceed via active push channels.");
+        }
+
+        // Login System Emulator Interface
+        function simulateLogin() {
+            document.getElementById('auth-zone').innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-brand-premium flex items-center justify-center font-bold text-xs text-white border border-brand-gold/40">
+                        MC
+                    </div>
+                    <span class="text-xs font-bold hidden sm:inline-block text-slate-300">mr.saichand <i class="fa-solid fa-circle-check text-brand-gold text-[10px]"></i></span>
+                </div>
+            `;
+            switchTab('dashboard');
+        }
+
+        // Spatial Mapping Integration Engines (Leaflet Hub Coordinates)
+        function initializeSpatialMap() {
+            if (spatialMapInstance) return; // Prevent memory leakage loops if map instance exists
+            
+            // Center tracking coordinates mapping parameters directly to Hyderabad Core Center [17.3850, 78.4867]
+            spatialMapInstance = L.map('leaflet-map', {
+                zoomControl: false,
+                attributionControl: false
+            }).setView([17.3850, 78.4867], 12);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 20
+            }).addTo(spatialMapInstance);
+
+            // Inject mock geographic coordinate marker points mapping active help nodes directly onto the viewport canvas interface
+            const points = [
+                { lat: 17.4483, lng: 78.3741, desc: "Gachibowli Cluster: Bike Incident Node" },
+                { lat: 17.4065, lng: 78.4124, desc: "Jubilee Hills Cluster: Critical Blood Requirement Node" },
+                { lat: 17.4448, lng: 78.4440, desc: "Madhapur Cluster: Professional Guidance Request Node" }
+            ];
+
+            points.forEach(pt => {
+                L.circleMarker([pt.lat, pt.lng], {
+                    radius: 8,
+                    fillColor: "#DAC0A3",
+                    color: "#0F2C59",
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(spatialMapInstance).bindPopup(`<span class="text-xs font-bold text-slate-900">${pt.desc}</span>`);
+            });
+        }
+
+        // UI Aesthetics Mechanics: Dark Mode Toggles
+        function toggleDarkMode() {
+            const htmlEl = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if(htmlEl.classList.contains('dark')) {
+                htmlEl.classList.remove('dark');
+                themeIcon.className = "fa-solid fa-moon text-slate-700";
+                alert("Light mode theme layer rendered locally.");
+            } else {
+                htmlEl.classList.add('dark');
+                themeIcon.className = "fa-solid fa-sun text-brand-gold";
+                alert("Dark mode optimization protocol re-established.");
+            }
+        }
+    </script>
+</body>
+</html>
